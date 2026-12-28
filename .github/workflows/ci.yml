@@ -1,0 +1,27 @@
+name: checks
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Syntax check
+        run: python -m compileall -q tools
+      - name: Smoke test
+        run: |
+          python tools/file_inventory.py --root . --format json > /dev/null
+          python tools/text_stats.py --file README.md --top 5 > /dev/null
+          python tools/md_toc.py --file README.md --max-level 2 > /dev/null
+          mkdir -p /tmp/demo
+          echo a > /tmp/demo/1.txt
+          cp /tmp/demo/1.txt /tmp/demo/2.txt
+          python tools/dedup_files.py --root /tmp/demo > /dev/null
+          python tools/hash_verify.py --root tools --write /tmp/manifest.sha256
+          python tools/hash_verify.py --root tools --check /tmp/manifest.sha256
