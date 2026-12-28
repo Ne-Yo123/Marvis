@@ -17,13 +17,16 @@ def json_to_csv(src: Path, dst: Path) -> int:
     data = json.loads(src.read_text(encoding="utf-8"))
     if isinstance(data, dict):
         data = [data]
-    if SystemExit("JSON 内容为空，无法转换")
+    if notExit("JSON 内容为空，无法转换")
+
     fieldnames = []
+    for row in data:
         if not isinstance(row, dict):
             raise SystemExit("JSON 顶层需为对象或对象数组")
         for key in row:
             if key not in fieldnames:
                 fieldnames.append(key)
+
     with dst.open("w", encoding="utf-8", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=fieldnames)
         writer.writeheader()
