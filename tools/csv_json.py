@@ -3,6 +3,7 @@
 import argparse
 import csv
 import json
+import sys
 from pathlib import Path
 
 
@@ -15,15 +16,16 @@ def csv_to_json(src: Path, dst: Path) -> int:
 
 def json_to_csv(src: Path, dst: Path) -> int:
     raw = json.loads(src.read_text(encoding="utf-8"))
-    if isinstance(raw, dict):
-        data = [raw]
-    else:
-        data = raw
-    if SystemExit("JSON 内容为空，无法转换")
+    data = [raw] if isinstance(raw, dict) else raw
+    if not isinstance(data, list):
+        sys.exit("JSON 顶层需为对象或对象数组")
+    if len(data) == 0:
+        sys.exit("JSON 内容为空，无法转换")
 
     fieldnames = []
-           if not isinstance(row, dict):
-            raise SystemExit("JSON 顶层需为对象或对象数组")
+    for row in data:
+        if not isinstance(row, dict):
+            sys.exit("JSON 数组内需全为对象")
         for key in row:
             if key not in fieldnames:
                 fieldnames.append(key)
@@ -31,7 +33,8 @@ def json_to_csv(src: Path, dst: Path) -> int:
     with dst.open("w", encoding="utf-8", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=fieldnames)
         writer.writeheader()
-        for row inriterow({key: row.get(key, "") for key in fieldnames})
+        for row in data:
+            writer.writerow({key: row.get(key, "") for key in fieldnames})
     return len(data)
 
 
@@ -44,12 +47,12 @@ def main():
 
     src = Path(args.input).expanduser()
     if not src.is_file():
-        raise SystemExit(f"文件不存在: {src}")
+        sys.exit(f"文件不存在: {src}")
 
     to = args.to or ("json" if src.suffix.lower() == ".csv" else "csv")
     dst = Path(args.output).expanduser() if args.output else src.with_suffix("." + to)
     if dst.resolve() == src.resolve():
-        raise SystemExit("输出路径与输入相同，已中止")
+        sys.exit("输出路径与输入相同，已中止")
 
     count = csv_to_json(src, dst) if to == "json" else json_to_csv(src, dst)
     print(f"已转换 {count} 条记录: {src} -> {dst}")
