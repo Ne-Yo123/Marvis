@@ -16,11 +16,13 @@ def sha256(path: Path) -> str:
     return h.hexdigest()
 
 
-def walk(root: Path):
+def walk(root: Path, exclude=None):
     for dirpath, dirnames, filenames in os.walk(root):
         dirnames[:] = [d for d in dirnames if d != ".git"]
         for name in filenames:
             p = Path(dirpath) / name
+            if exclude is not None and p.resolve() == exclude:
+                continue
             yield p, p.relative_to(root).as_posix()
 
 
@@ -38,10 +40,10 @@ def main():
         raise SystemExit("请指定 --write 或 --check")
 
     if args.write:
-        target = Path(args.write).expanduser()
+        target = Path(args.write).expanduser().resolve()
         count = 0
         with target.open("w", encoding="utf-8") as f:
-            for p, rel in walk(root):
+            for p, rel in walk(root, exclude=target):
                 try:
                     f.write(f"{sha256(p)}  {rel}\n")
                     count += 1

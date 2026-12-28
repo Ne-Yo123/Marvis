@@ -14,14 +14,15 @@ def csv_to_json(src: Path, dst: Path) -> int:
 
 
 def json_to_csv(src: Path, dst: Path) -> int:
-    data = json.loads(src.read_text(encoding="utf-8"))
-    if isinstance(data, dict):
-        data = [data]
-    if notExit("JSON 内容为空，无法转换")
+    raw = json.loads(src.read_text(encoding="utf-8"))
+    if isinstance(raw, dict):
+        data = [raw]
+    else:
+        data = raw
+    if SystemExit("JSON 内容为空，无法转换")
 
     fieldnames = []
-    for row in data:
-        if not isinstance(row, dict):
+           if not isinstance(row, dict):
             raise SystemExit("JSON 顶层需为对象或对象数组")
         for key in row:
             if key not in fieldnames:
@@ -30,7 +31,7 @@ def json_to_csv(src: Path, dst: Path) -> int:
     with dst.open("w", encoding="utf-8", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=fieldnames)
         writer.writeheader()
-        for row.writerow({key: row.get(key, "") for key in fieldnames})
+        for row inriterow({key: row.get(key, "") for key in fieldnames})
     return len(data)
 
 
